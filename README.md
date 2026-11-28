@@ -1,4 +1,4 @@
-# OpenAPI Generator for the generic-cpp-client library
+# OpenAPI Generator for the generic-cpp library
 
 ## What's OpenAPI
 The goal of OpenAPI is to define a standard, language-agnostic interface to REST APIs which allows both humans and computers to discover and understand the capabilities of the service without access to source code, documentation, or through network traffic inspection.
@@ -9,14 +9,20 @@ Check out [OpenAPI-Spec](https://github.com/OAI/OpenAPI-Specification) for addit
 
 ## Build
 ```
-git clone https://github.com/ipariparipa/generic-cpp-client.git
-cd generic-cpp-client
+git clone https://github.com/ipariparipa/openapi-generic-cpp.git
+cd openapi-generic-cpp
 mvn package
 ```
 
 ## Example
 ```
-java -cp ~/.local/bin/openapi-generator-cli-7.25.0.jar:"generic-cpp-client-openapi-generator-1.0.0.jar" org.openapitools.codegen.OpenAPIGenerator \
+java -cp ~/.local/bin/openapi-generator-cli-7.28.0.jar:"generic-cpp-openapi-generator-1.0.0.jar" org.openapitools.codegen.OpenAPIGenerator \
 generate -g generic-cpp-client -i ../openapi/ollama.yaml -o ./ollama-client \
 --additional-properties=cppNamespace=oa,defaultApiName=OllamaClient,modelPackage=ollama_model,apiPackage=ollama_api,forceLongInteger=true
-``
+```
+
+```
+java -cp ~/.local/bin/openapi-generator-cli-7.28.0.jar:"generic-cpp-openapi-generator-1.0.0.jar" org.openapitools.codegen.OpenAPIGenerator \
+generate -g generic-cpp-server -i ../openapi/my_server.yaml -o ./myserver-client \
+--additional-properties=cppNamespace=oa,defaultApiName=MyServer,modelPackage=my__model,apiPackage=my_api,forceLongInteger=true
+```

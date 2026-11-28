@@ -1,1 +1,2 @@
-generic_cpp_client.GenericCppClientGenerator
+generic_cpp.GenericCppClientGenerator
+generic_cpp.GenericCppServerGenerator

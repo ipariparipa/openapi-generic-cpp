@@ -16,8 +16,7 @@ namespace {{{cppNamespace}}} { namespace {{package}}
 {
 
 template<typename ClientT,
-         typename RequestT = typename ClientT::request_t,
-         template<typename...> typename ResponseRequestT = ClientT::template response_request_t>
+         template<typename...> typename RequestT = ClientT::template request_t>
 class {{classname}}
 {
     ClientT m_http_client;
@@ -30,28 +29,35 @@ public:
 
 {{#operations}}
     {{#operation}}
-
-    typename {{#returnType}}ResponseRequestT<_types::variant<
-            {{#responses}}{{#vendorExtensions.responseTypes}}_serializer::response<_serializer::mime_type("{{{mediaType}}}"), {{code}}, {{{dataType}}}>{{^-last}},
-            {{/-last}}{{/vendorExtensions.responseTypes}}{{^-last}},
-            {{/-last}}{{/responses}}
-        >>{{/returnType}}{{^returnType}}RequestT{{/returnType}}::ref {{nickname}}({{#allParams}}{{^isBodyParam}}{{^-first}}, {{/-first}}const {{{dataType}}} & {{paramName}}{{/isBodyParam}}{{/allParams}}{{#allParams}}{{#isBodyParam}}{{^-first}}, {{/-first}}const _types::variant<
-                {{#bodyParam}}{{#vendorExtensions.bodyTypes}}_serializer::content<_serializer::mime_type("{{{mediaType}}}"), {{{dataType}}}>{{^-last}},
-                {{/-last}}{{/vendorExtensions.bodyTypes}}{{^-last}},
-                {{/-last}}{{/bodyParam}}
+    typename RequestT<_types::variant<_types::no_type
+            {{#responses}}
+            {{#vendorExtensions.responseTypes}}
+            , _serializer::response<_serializer::mime_type("{{{mediaType}}}"), {{code}}, {{{dataType}}}>
+            {{/vendorExtensions.responseTypes}}
+            {{/responses}}
+        >>::ref {{nickname}}({{#allParams}}{{^isBodyParam}}{{^-first}}, {{/-first}}const {{{dataType}}} & {{paramName}}{{/isBodyParam}}{{/allParams}}{{#allParams}}{{#isBodyParam}}{{^-first}}, {{/-first}}const _types::variant<_types::no_type
+            {{#bodyParam}}
+            {{#vendorExtensions.bodyTypes}}
+                , _serializer::content<_serializer::mime_type("{{{mediaType}}}"), {{{dataType}}}>
+            {{/vendorExtensions.bodyTypes}}
+            {{/bodyParam}}
             >  & {{paramName}}{{/isBodyParam}}{{/allParams}})
     {
-        _types::string _path { "{{vendorExtensions.cleanPath}}" };
-        {{#allParams}}
-        {{#isPathParam}}
-        _path += _serializer::to_string({{paramName}});
-        {{/isPathParam}}
-        {{/allParams}}
-        return {{#returnType}}ResponseRequestT<_types::variant<
-            {{#responses}}{{#vendorExtensions.responseTypes}}_serializer::response<_serializer::mime_type("{{{mediaType}}}"), {{code}}, {{{dataType}}}>{{^-last}},
-            {{/-last}}{{/vendorExtensions.responseTypes}}{{^-last}},
-            {{/-last}}{{/responses}}
-        >>{{/returnType}}{{^returnType}}RequestT{{/returnType}}::make(m_http_client, _path, "{{httpMethod}}"{{#allParams}}{{#isBodyParam}}, {{paramName}}{{/isBodyParam}}{{/allParams}});
+        return RequestT<_types::variant<_types::no_type
+            {{#responses}}
+            {{#vendorExtensions.responseTypes}}
+                , _serializer::response<_serializer::mime_type("{{{mediaType}}}"), {{code}}, {{{dataType}}}>
+            {{/vendorExtensions.responseTypes}}
+            {{/responses}}
+            >>::make(m_http_client,
+            _types::array<_types::string>{
+                "{{vendorExtensions.cleanPath}}"
+            {{#allParams}}
+            {{#isPathParam}}
+                , _serializer::to_string({{paramName}})
+            {{/isPathParam}}
+            {{/allParams}}
+            }, "{{httpMethod}}"{{#allParams}}{{#isBodyParam}}, {{paramName}}{{/isBodyParam}}{{/allParams}});
     }
 
     {{/operation}}

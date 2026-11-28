@@ -1,0 +1,86 @@
+// ============================================================
+// GENERATED FILE
+// ============================================================
+
+#pragma once
+
+#include "_types/variant.h"
+#include "_types/string.h"
+#include "_serializer/from_string.h"
+#include "_serializer/content.h"
+{{#imports}}
+{{{import}}}
+{{/imports}}
+
+namespace {{{cppNamespace}}} { namespace {{package}}
+{
+
+template<typename ServerT,
+         typename ServerChannelT = typename ServerT::server_channel_t,
+         template<typename...> typename ChannelT = ServerT::template channel_t>
+class {{classname}}
+{
+    ServerT m_http_server;
+public:
+    {{classname}}(const ServerT & http_server)
+        : m_http_server(http_server)
+    {
+{{#operations}}
+    {{#operation}}
+        m_http_server->register_("{{vendorExtensions.cleanPath}}", "{{httpMethod}}", [this](const _types::array<_types::string> & _path, const ServerChannelT & server_channel){
+            (void)_path;
+            return {{nickname}}(
+            ChannelT<_types::variant<_types::no_type
+            {{#bodyParam}}
+            {{#vendorExtensions.bodyTypes}}
+                , _serializer::content<_serializer::mime_type("{{{mediaType}}}"), {{{dataType}}}>
+            {{/vendorExtensions.bodyTypes}}
+            {{/bodyParam}}
+            >, _types::variant<_types::no_type
+            {{#responses}}
+            {{#vendorExtensions.responseTypes}}
+                , _serializer::response<_serializer::mime_type("{{{mediaType}}}"), {{code}}, {{{dataType}}}>
+            {{/vendorExtensions.responseTypes}}
+            {{/responses}}
+            >>::make(m_http_server, server_channel)
+            {{#allParams}}
+            {{^isBodyParam}}
+                , _serializer::from_string<{{{dataType}}}>(_path[{{-index}}-1])
+            {{/isBodyParam}}
+            {{/allParams}}
+            );
+        });
+    {{/operation}}
+{{/operations}}
+    }
+
+    virtual ~{{classname}}() = default;
+
+{{#operations}}
+    {{#operation}}
+    virtual void {{nickname}}(
+        const typename ChannelT<_types::variant<_types::no_type
+            {{#bodyParam}}
+            {{#vendorExtensions.bodyTypes}}
+                , _serializer::content<_serializer::mime_type("{{{mediaType}}}"), {{{dataType}}}>
+            {{/vendorExtensions.bodyTypes}}
+            {{/bodyParam}}
+            >, _types::variant<_types::no_type
+            {{#responses}}
+            {{#vendorExtensions.responseTypes}}
+                , _serializer::response<_serializer::mime_type("{{{mediaType}}}"), {{code}}, {{{dataType}}}>
+            {{/vendorExtensions.responseTypes}}
+            {{/responses}}
+        >>::ref & _channel
+        {{#allParams}}
+        {{^isBodyParam}}
+        , const {{{dataType}}} & {{paramName}}
+        {{/isBodyParam}}
+        {{/allParams}}
+    ) = 0;
+
+    {{/operation}}
+{{/operations}}
+};
+
+}}

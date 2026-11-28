@@ -1,5 +1,5 @@
 /*
-    This file is part of generic-cpp-client.
+    This file is part of generic-cpp
 
     sasCore is free software: you can redistribute it and/or modify
     it under the terms of the Lesser GNU General Public License as published by
@@ -15,14 +15,21 @@
     along with sasCore.  If not, see <http://www.gnu.org/licenses/>
  */
 
-package generic_cpp_client;
+package generic_cpp;
 
+import java.util.*;
+import java.io.File;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
+import static com.google.common.base.Strings.isNullOrEmpty;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.servers.Server;
+import io.swagger.v3.oas.models.media.MediaType;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.core.util.Json;
+import io.swagger.v3.oas.models.tags.Tag;
 import org.apache.commons.lang3.StringUtils;
 import org.openapitools.codegen.*;
 import org.openapitools.codegen.meta.features.*;
@@ -31,71 +38,41 @@ import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationMap;
 import org.openapitools.codegen.model.OperationsMap;
 import org.openapitools.codegen.utils.ModelUtils;
-import io.swagger.v3.oas.models.Operation;
-import io.swagger.v3.oas.models.servers.Server;
-import io.swagger.v3.oas.models.media.MediaType;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenProperty;
-
-import java.util.*;
-
-import static com.google.common.base.Strings.isNullOrEmpty;
-
-
 import org.openapitools.codegen.languages.*;
-import java.io.File;
 
 
-import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.media.Schema;
-import io.swagger.v3.core.util.Json;
-
-import io.swagger.v3.oas.models.media.Schema;
-import io.swagger.v3.oas.models.tags.Tag;
-
-public class GenericCppClientGenerator extends AbstractCppCodegen implements CodegenConfig
+public class GenericCppGenerator extends AbstractCppCodegen implements CodegenConfig
 {
-    private String sourceFolder = "src";
+    protected String sourceFolder = "src";
     private String apiVersion = "1.0.0";
 
 
-    public static final String OUTPUT_MODE = "outputMode";
-    public static final String CPP_NAMESPACE = "cppNamespace";
-    public static final String DEFAULT_API_NAME = "defaultApiName";
-    public static final String MODEL_PACKAGE = "modelPackage";
-    public static final String API_PACKAGE = "apiPackage";
-    public static final String FORCE_LONG_INTEGER = "forceLongInteger";
+    protected static final String OUTPUT_MODE = "outputMode";
+    protected static final String CPP_NAMESPACE = "cppNamespace";
+    protected static final String DEFAULT_API_NAME = "defaultApiName";
+    protected static final String MODEL_PACKAGE = "modelPackage";
+    protected static final String API_PACKAGE = "apiPackage";
+    protected static final String FORCE_LONG_INTEGER = "forceLongInteger";
 
-    private String outputMode = "header-only"; //"split";
-    private String cppNamespace = "OA_api";
-    private String defaultApiName = "";
-    private boolean forceLongInteger = false;
+    protected String outputMode = "header-only"; //"split";
+    protected String cppNamespace = "OA_api";
+    protected String defaultApiName = "";
+    protected boolean forceLongInteger = false;
 
-    private final Set<String> parentModels = new HashSet<>();
-    private final Multimap<String, CodegenModel> childrenByParent = ArrayListMultimap.create();
+    protected final Set<String> parentModels = new HashSet<>();
+    protected final Multimap<String, CodegenModel> childrenByParent = ArrayListMultimap.create();
 
-    public CodegenType getTag()
+    @Override
+    public List<String> additionalEmbeddedTemplateDirs()
     {
-        return CodegenType.CLIENT;
+        return Collections.singletonList("generic-cpp");
     }
 
-    public String getName()
-    {
-        return "generic-cpp-client";
-    }
-
-    public String getHelp()
-    {
-        return "Generates a generic-cpp-client client library.";
-    }
-
-    public GenericCppClientGenerator()
+    public GenericCppGenerator()
     {
         super();
-
-        outputFolder = "generated-code/generic-cpp-client";
-
-        templateDir = "generic-cpp-client";
 
         apiPackage = "api";
         modelPackage = "model";
